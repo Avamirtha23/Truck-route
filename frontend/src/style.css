@@ -1,0 +1,738 @@
+
+/* =========================================
+   WEATHER-AWARE TRUCK ROUTING
+   Modern Light Dashboard Theme
+========================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  font-family: 'DM Sans', sans-serif;
+  color: #172b4d;
+  background: #4a75b2;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --primary: #2563eb;
+  --primary-dark: #1d4ed8;
+  --text: #172b4d;
+  --muted: #718096;
+  --border: #e5eaf2;
+  --surface: #ffffff;
+  --background: #EFF6FF;
+  --green: #15966a;
+  --shadow: 0 4px 18px rgba(31, 54, 88, 0.06);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--background);
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app {
+  width: 100%;
+  min-height: 100vh;
+  color: var(--text);
+}
+
+/* =========================================
+   HEADER
+========================================= */
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  padding: 30px 6%;
+  background: #ffffff;
+  border-bottom: 1px solid var(--border);
+}
+
+.eyebrow {
+  display: inline-block;
+  color: #3976d9;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  margin-bottom: 10px;
+}
+
+header h1 {
+  margin: 0;
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(25px, 3vw, 35px);
+  font-weight: 800;
+  letter-spacing: -1px;
+  color: #172b4d;
+}
+
+header p {
+  margin: 9px 0 0;
+  color: #718096;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.status {
+  padding: 11px 16px;
+  border: 1px solid #cce9dd;
+  background: #effaf5;
+  color: #12805b;
+  border-radius: 30px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* =========================================
+   MAIN LAYOUT
+========================================= */
+
+main {
+  width: 100%;
+  max-width: 1500px;
+  margin: auto;
+  padding: 35px 6%;
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: var(--shadow);
+}
+
+/* =========================================
+   TRIP FORM
+========================================= */
+
+.form-panel {
+  padding: 24px;
+  position: sticky;
+  top: 20px;
+}
+
+.form-panel h2 {
+  font-family: 'Manrope', sans-serif;
+  font-size: 20px;
+  margin: 0 0 24px;
+  color: #172b4d;
+}
+
+.form-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.form-panel label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #344563;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.form-panel input,
+.form-panel select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border: 1px solid #dce3ed;
+  border-radius: 8px;
+  background: #fbfcfe;
+  color: #263957;
+  font-size: 13px;
+  outline: none;
+  transition: border 0.2s, box-shadow 0.2s;
+}
+
+.form-panel input:focus,
+.form-panel select:focus {
+  border-color: #6093ed;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.10);
+  background: #ffffff;
+}
+
+.form-panel input::placeholder {
+  color: #a1acbb;
+}
+
+.two {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 15px;
+}
+
+.form-panel button {
+  height: 47px;
+  margin-top: 5px;
+  border: none;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #3478eb, #2058cb);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: 0 5px 12px rgba(37, 99, 235, 0.20);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.form-panel button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+}
+
+.form-panel button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.form-panel button span {
+  margin-left: 8px;
+  font-size: 17px;
+}
+
+.hint {
+  margin: 17px 0 0;
+  color: #8592a6;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.error {
+  margin-top: 15px;
+  padding: 12px;
+  border: 1px solid #f2caca;
+  border-radius: 8px;
+  background: #fff3f3;
+  color: #c43c3c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   RESULTS SECTION
+========================================= */
+
+.results {
+  min-width: 0;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font-family: 'Manrope', sans-serif;
+  font-size: clamp(17px, 2vw, 23px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.arrow {
+  color: #3779e5;
+  padding: 0 4px;
+}
+
+.count {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #eaf1ff;
+  color: #2861bd;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* =========================================
+   LONG DISTANCE NOTICE
+========================================= */
+
+.route-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 18px;
+  margin-bottom: 20px;
+  background: #f0f7ff;
+  border: 1px solid #cfe1fa;
+  border-left: 4px solid #4385dc;
+  border-radius: 11px;
+}
+
+.route-notice-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #dcecff;
+  font-size: 17px;
+}
+
+.route-notice h3 {
+  margin: 0 0 7px;
+  color: #24558f;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.route-notice p {
+  margin: 0 0 9px;
+  color: #526a86;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.route-notice span {
+  color: #2861a0;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+/* =========================================
+   ROUTE CARDS
+========================================= */
+
+.route-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 15px;
+  margin-bottom: 32px;
+}
+
+.route-card {
+  width: 100%;
+  min-width: 0;
+  padding: 18px;
+  text-align: left;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--text);
+  box-shadow: 0 3px 12px rgba(31, 54, 88, 0.035);
+  transition: border 0.2s, transform 0.2s, box-shadow 0.2s;
+}
+
+.route-card:hover {
+  transform: translateY(-3px);
+  border-color: #a9c7f6;
+  box-shadow: 0 8px 20px rgba(31, 54, 88, 0.08);
+}
+
+.route-card.chosen {
+  border: 2px solid #3979e6;
+  background: #f8fbff;
+  box-shadow: 0 5px 16px rgba(37, 99, 235, 0.10);
+  padding: 17px;
+}
+
+.route-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 19px;
+}
+
+.route-top strong {
+  font-size: 14px;
+  color: #263957;
+}
+
+.recommended {
+  padding: 5px 7px;
+  border-radius: 5px;
+  background: #e3f7ed;
+  color: #13845c;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.route-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  margin-bottom: 17px;
+}
+
+.route-metrics div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.route-metrics b {
+  font-family: 'Manrope', sans-serif;
+  color: #1e3557;
+  font-size: 17px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.route-metrics small {
+  color: #8a97aa;
+  font-size: 10px;
+}
+
+.risk-strip {
+  width: 100%;
+  height: 7px;
+  display: flex;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #edf0f5;
+  margin-bottom: 12px;
+}
+
+.risk-strip span {
+  min-width: 0;
+  height: 100%;
+}
+
+.risk-summary {
+  display: block;
+  color: #77859a;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* =========================================
+   MAP SECTION
+========================================= */
+
+.map-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.map-heading h2 {
+  margin: 0;
+  color: #1e3557;
+  font-family: 'Manrope', sans-serif;
+  font-size: 19px;
+}
+
+.map-heading p {
+  margin: 6px 0 0;
+  color: #8a97aa;
+  font-size: 12px;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #53657e;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toggle input {
+  accent-color: #2874df;
+  width: 15px;
+  height: 15px;
+}
+
+.map-wrap {
+  width: 100%;
+  height: 420px;
+  overflow: hidden;
+  border: 1px solid #dce4ee;
+  border-radius: 13px;
+  background: #e9eef4;
+  box-shadow: var(--shadow);
+}
+
+.map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* =========================================
+   MAP LEGEND
+========================================= */
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 3px 25px;
+}
+
+.legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #66758b;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.legend i {
+  width: 9px;
+  height: 9px;
+  display: inline-block;
+  border-radius: 50%;
+}
+
+/* =========================================
+   WEATHER FORECAST
+========================================= */
+
+.forecast {
+  padding: 22px;
+  margin-bottom: 22px;
+}
+
+.forecast-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 18px;
+}
+
+.forecast-top h3 {
+  margin: 0;
+  color: #243957;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.forecast-top p {
+  margin: 6px 0 0;
+  color: #8a97aa;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.forecast-top strong {
+  padding: 8px 13px;
+  border-radius: 8px;
+  background: #eaf1ff;
+  color: #2865c4;
+  font-size: 13px;
+}
+
+.slider {
+  width: 100%;
+  height: 6px;
+  cursor: pointer;
+  accent-color: #3478eb;
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 11px;
+  color: #8b97a9;
+  font-size: 10px;
+}
+
+/* =========================================
+   CHECKPOINT TABLE
+========================================= */
+
+.checkpoint-panel {
+  padding: 22px;
+  margin-bottom: 25px;
+}
+
+.checkpoint-panel .forecast-top {
+  margin-bottom: 20px;
+}
+
+.risk-pill {
+  padding: 7px 12px;
+  border-radius: 20px;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid #e8edf4;
+  border-radius: 9px;
+}
+
+table {
+  width: 100%;
+  min-width: 600px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+thead {
+  background: #f4f7fb;
+}
+
+th {
+  padding: 13px 14px;
+  color: #62728a;
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+td {
+  padding: 13px 14px;
+  border-top: 1px solid #edf0f5;
+  color: #53647c;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+tbody tr:hover {
+  background: #f8faff;
+}
+
+.risk-text {
+  font-weight: 800;
+}
+
+/* =========================================
+   FOOTER
+========================================= */
+
+footer {
+  padding: 22px 6%;
+  border-top: 1px solid var(--border);
+  background: #ffffff;
+  color: #8995a8;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (min-width: 1200px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 950px) {
+  main {
+    grid-template-columns: 1fr;
+    padding: 25px 4%;
+  }
+
+  .form-panel {
+    position: static;
+  }
+
+  .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .route-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  header {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 25px 5%;
+  }
+
+  .status {
+    font-size: 9px;
+  }
+
+  main {
+    padding: 20px 4%;
+    gap: 22px;
+  }
+
+  .form-panel {
+    padding: 19px;
+  }
+
+  .two {
+    grid-template-columns: 1fr;
+  }
+
+  .route-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .map-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .map-wrap {
+    height: 330px;
+  }
+
+  .forecast,
+  .checkpoint-panel {
+    padding: 16px;
+  }
+
+  .route-notice {
+    padding: 14px;
+  }
+
+  .legend {
+    gap: 10px;
+  }
+
+  footer {
+    padding: 18px 5%;
+  }
+}
