@@ -1,62 +1,9 @@
 
-import time
-import requests
 import math
 from datetime import datetime, timedelta
 
 from .risk import classify_weather, rank_routes
-from .weather import get_forecast
-
-
-MILES_PER_METER = 1 / 1609.344
-
-
-# --------------------------------------------------
-# WEATHER API RETRY
-# --------------------------------------------------
-
-def get_forecast_with_retry(lat, lon, departure_iso, max_attempts=4):
-
-    for attempt in range(max_attempts):
-
-        try:
-            return get_forecast(lat, lon, departure_iso)
-
-        except requests.HTTPError as error:
-
-            response = error.response
-            status_code = response.status_code if response is not None else 0
-
-            if status_code not in (429, 500, 502, 503, 504):
-                raise
-
-            if attempt == max_attempts - 1:
-                raise
-
-            wait_time = 2 ** (attempt + 1)
-
-            print(
-                f"Weather API error {status_code}. "
-                f"Retrying in {wait_time} seconds..."
-            )
-
-            time.sleep(wait_time)
-
-        except (requests.Timeout, requests.ConnectionError):
-
-            if attempt == max_attempts - 1:
-                raise
-
-            wait_time = 2 ** (attempt + 1)
-
-            print(
-                f"Weather connection error. "
-                f"Retrying in {wait_time} seconds..."
-            )
-
-            time.sleep(wait_time)
-
-    raise Exception("Weather API unavailable after multiple attempts.")
+from .weather import get_forecasts
 
 
 # --------------------------------------------------
@@ -64,7 +11,6 @@ def get_forecast_with_retry(lat, lon, departure_iso, max_attempts=4):
 # --------------------------------------------------
 
 def haversine(a, b):
-
     lon1, lat1 = map(math.radians, a)
     lon2, lat2 = map(math.radians, b)
 
@@ -173,17 +119,30 @@ def sample_route(feature, departure, interval_miles, load_weight):
 
     coords, timeline, distance_m, duration = build_timeline(feature)
 
+    if not coords:
+        raise ValueError("Route contains no coordinates.")
+
+    # Calculate cumulative distance.
     cumulative = [0.0]
 
     for i in range(1, len(coords)):
 
         cumulative.append(
-            cumulative[-1] + haversine(coords[i - 1], coords[i])
+            cumulative[-1] + haversine(
+                coords[i - 1],
+                coords[i]
+            )
         )
 
     total_miles = cumulative[-1]
 
-    # Generate checkpoint distances
+    if total_miles <= 0:
+        raise ValueError("Route distance is zero.")
+
+    # --------------------------------------------------
+    # GENERATE CHECKPOINT DISTANCES
+    # --------------------------------------------------
+
     targets = []
 
     mile = min(float(interval_miles), total_miles)
@@ -194,7 +153,9 @@ def sample_route(feature, departure, interval_miles, load_weight):
         mile += float(interval_miles)
 
     if not targets or not math.isclose(
-        targets[-1], total_miles, abs_tol=0.1
+        targets[-1],
+        total_miles,
+        abs_tol=0.1
     ):
         targets.append(total_miles)
 
@@ -234,22 +195,36 @@ def sample_route(feature, departure, interval_miles, load_weight):
         previous_mile = target
 
     # --------------------------------------------------
-    # WEATHER DATA FOR EACH CHECKPOINT
+    # BATCH WEATHER DATA FOR ALL CHECKPOINTS
     # --------------------------------------------------
 
-    for cp in checkpoints:
+    coordinates = [
+        (cp["lat"], cp["lon"])
+        for cp in checkpoints
+    ]
 
-        forecast = get_forecast_with_retry(
-            cp["lat"],
-            cp["lon"],
-            departure.isoformat()
+    forecasts = get_forecasts(
+        coordinates,
+        departure.isoformat()
+    )
+
+    if len(forecasts) != len(checkpoints):
+        raise ValueError(
+            "Weather forecast count does not match checkpoint count."
         )
+
+    # --------------------------------------------------
+    # WEATHER ANALYSIS FOR EACH CHECKPOINT
+    # --------------------------------------------------
+
+    for cp, forecast in zip(checkpoints, forecasts):
 
         if not forecast["times"]:
             raise ValueError(
                 "Weather provider returned an empty hourly forecast."
             )
 
+        # Find forecast closest to checkpoint ETA.
         eta_naive = datetime.fromisoformat(
             cp["eta"]
         ).replace(tzinfo=None)
@@ -272,6 +247,7 @@ def sample_route(feature, departure, interval_miles, load_weight):
         rain = float(forecast["rain"][wi] or 0)
         snow = float(forecast["snow"][wi] or 0)
 
+        # Store checkpoint weather information.
         cp["weather"] = {
             "wind_mph": wind,
             "rain_in_hr": rain,
@@ -279,7 +255,7 @@ def sample_route(feature, departure, interval_miles, load_weight):
             "forecast_time": forecast["times"][wi]
         }
 
-        # Calculate weather risk
+        # Calculate weather and cargo-weight risk.
         cp["risk"] = classify_weather(
             wind,
             rain,
@@ -287,7 +263,10 @@ def sample_route(feature, departure, interval_miles, load_weight):
             load_weight
         )
 
-        # Store forecast data for the 48-hour heatmap
+        # --------------------------------------------------
+        # STORE 48-HOUR FORECAST FOR HEATMAP
+        # --------------------------------------------------
+
         series = []
 
         departure_naive = departure.replace(tzinfo=None)
@@ -345,7 +324,8 @@ def sample_route(feature, departure, interval_miles, load_weight):
         "duration_minutes": round(duration / 60),
         "checkpoints": checkpoints,
         "miles_by_level": {
-            k: round(v, 2) for k, v in miles.items()
+            k: round(v, 2)
+            for k, v in miles.items()
         },
         "average_risk_score": round(avg, 3)
     }
@@ -373,6 +353,7 @@ def analyze(features, departure, interval_miles, load_weight):
 
         routes.append(item)
 
+    # Rank routes based on safety and travel time.
     ranked = rank_routes(routes)
 
     for position, route in enumerate(ranked):
